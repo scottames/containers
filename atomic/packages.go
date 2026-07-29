@@ -55,6 +55,7 @@ var (
 	// for layering, primarily because these packages do not play well with opt
 	reposForImage = []string{
 		"https://repo.vivaldi.com/stable/vivaldi-fedora.repo",
+		"https://copr.fedorainfracloud.org/coprs/imput/helium/repo/fedora-FEDORA_MAJOR_VERSION/imput-helium-fedora-FEDORA_MAJOR_VERSION.repo",
 		"https://copr.fedorainfracloud.org/coprs/scottames/zen-browser/repo/fedora-FEDORA_MAJOR_VERSION/scottames-zen-browser-fedora-FEDORA_MAJOR_VERSION.repo",
 	}
 	packagesRemoved = map[string]map[string][]string{
