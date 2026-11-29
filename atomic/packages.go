@@ -49,6 +49,7 @@ var (
 		"https://copr.fedorainfracloud.org/coprs/scottames/mise/repo/fedora-FEDORA_MAJOR_VERSION/scottames-mise-fedora-FEDORA_MAJOR_VERSION.repo",
 		"https://copr.fedorainfracloud.org/coprs/scottames/vicinae/repo/fedora-FEDORA_MAJOR_VERSION/scottames-vicinae-fedora-FEDORA_MAJOR_VERSION.repo",
 		"https://copr.fedorainfracloud.org/coprs/scottames/voxtype/repo/fedora-FEDORA_MAJOR_VERSION/scottames-voxtype-fedora-FEDORA_MAJOR_VERSION.repo",
+		"https://copr.fedorainfracloud.org/coprs/scottames/xremap/repo/fedora-FEDORA_MAJOR_VERSION/scottames-xremap-fedora-FEDORA_MAJOR_VERSION.repo",
 		"https://copr.fedorainfracloud.org/coprs/scottames/zennotes/repo/fedora-FEDORA_MAJOR_VERSION/scottames-zennotes-fedora-FEDORA_MAJOR_VERSION.repo",
 		"https://copr.fedorainfracloud.org/coprs/tofik/nwg-shell/repo/fedora-FEDORA_MAJOR_VERSION/tofik-nwg-shell-fedora-FEDORA_MAJOR_VERSION.repo",
 	}
@@ -175,6 +176,7 @@ var (
 				"yubikey-manager",
 				"yubikey-manager-qt",
 				"ydotool",
+				"xremap",
 				"zennotes",
 
 				// Qemu / Virt-manager
