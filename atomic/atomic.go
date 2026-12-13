@@ -4,6 +4,7 @@ import (
 	"context"
 	"dagger/atomic/internal/dagger"
 	"fmt"
+	"slices"
 )
 
 const (
@@ -47,9 +48,8 @@ func (a *Atomic) fedoraAtomic(ctx context.Context) (*dagger.Fedora, error) {
 		Variant:  a.Variant,
 	}
 
-	// Niri is Silverblue-based - it should be labeled Niri,
-	//  but pulled from Silverblue
-	if opts.Variant == Niri {
+	// Both Niri and Noctalia build from Silverblue.
+	if a.Variant == Niri || a.Variant == Noctalia {
 		opts.Variant = Silverblue
 	}
 
@@ -90,8 +90,12 @@ func (a *Atomic) fedoraAtomic(ctx context.Context) (*dagger.Fedora, error) {
 		fedora = fedora.WithDescription(description)
 	}
 
+	buildRepos := reposForBuild
+	if a.Variant == Noctalia {
+		buildRepos = append(slices.Clone(buildRepos), noctaliaRepo)
+	}
 	finalReposForBuild := replaceStringInSlice(
-		reposForBuild,
+		buildRepos,
 		"FEDORA_MAJOR_VERSION",
 		version,
 	)

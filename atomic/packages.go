@@ -7,7 +7,12 @@ func (a *Atomic) getPackageListFrom(packageMap map[string]map[string][]string) [
 		suffix = *a.Suffix
 	}
 
-	for _, opts := range sliceStringProduct([]string{All, a.Variant, suffix, a.ReleaseVersion}) {
+	keys := []string{All, a.Variant, suffix, a.ReleaseVersion}
+	if a.Variant == Noctalia {
+		keys = append(keys, Niri)
+	}
+
+	for _, opts := range sliceStringProduct(keys) {
 		p, ok := packageMap[opts[0]][opts[1]]
 		if ok {
 			packages = append(packages, p...)
@@ -32,9 +37,12 @@ const (
 	All        = "all"
 	Main       = "main"
 	Niri       = "niri"
+	Noctalia   = "noctalia"
 	Nvidia     = "nvidia"
 	Silverblue = "silverblue"
 )
+
+const noctaliaRepo = "https://copr.fedorainfracloud.org/coprs/scottames/noctalia/repo/fedora-FEDORA_MAJOR_VERSION/scottames-noctalia-fedora-FEDORA_MAJOR_VERSION.repo"
 
 var (
 	reposForBuild = []string{ // will not be kept in final image
@@ -76,6 +84,9 @@ var (
 		},
 	}
 	packagesInstalled = map[string]map[string][]string{
+		Noctalia: {
+			All: {"noctalia-desktop"},
+		},
 		Niri: {
 			All: {
 				"gnome-keyring",

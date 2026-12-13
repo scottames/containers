@@ -37,6 +37,7 @@ jobs:
         variant:
           - silverblue
           - niri
+          - noctalia
         suffix:
           - main
           # - nvidia

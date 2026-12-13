@@ -32,10 +32,10 @@ dagger call -m atomic --help # print help for atomic Dagger module
    ```bash
    # change IMAGE and TAG as desired
    # https://github.com/scottames?tab=packages&repo_name=containers
-   IMAGE=atomic-silverblue-main \
-   TAG=45 \
-     rpm-ostree rebase \
-       ostree-unverified-registry:ghcr.io/scottames/$IMAGE:$TAG
+   IMAGE=atomic-silverblue-main
+   TAG=45
+   sudo rpm-ostree rebase \
+     "ostree-unverified-registry:ghcr.io/scottames/$IMAGE:$TAG"
    ```
 
 3. Rebase to the same image signed
@@ -43,8 +43,8 @@ dagger call -m atomic --help # print help for atomic Dagger module
    ```bash
    # change IMAGE and TAG as desired
    # https://github.com/scottames?tab=packages&repo_name=containers
-   IMAGE=atomic-silverblue-main \
-   TAG=45 \
-   rpm-ostree rebase \
-       ostree-image-signed:docker://ghcr.io/scottames/$IMAGE:$TAG
+   IMAGE=atomic-silverblue-main
+   TAG=45
+   sudo rpm-ostree rebase \
+     "ostree-image-signed:docker://ghcr.io/scottames/$IMAGE:$TAG"
    ```
