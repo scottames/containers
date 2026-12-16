@@ -93,6 +93,15 @@ func (a *Atomic) fedoraAtomic(ctx context.Context) (*dagger.Fedora, error) {
 	buildRepos := reposForBuild
 	if a.Variant == Noctalia {
 		buildRepos = append(slices.Clone(buildRepos), noctaliaRepo)
+		// Select the shell with the lock screen PAM fix before installing the suite.
+		fedora = fedora.
+			WithExec([]string{"dnf5", "-y", "install",
+				"--from-repo=copr:copr.fedorainfracloud.org:scottames:noctalia",
+				"noctalia",
+			}, true).
+			WithExec([]string{"sh", "-c",
+				"rpm -ql noctalia | grep -Fx /usr/lib/pam.d/noctalia",
+			}, false)
 	}
 	finalReposForBuild := replaceStringInSlice(
 		buildRepos,
