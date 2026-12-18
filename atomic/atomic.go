@@ -16,12 +16,6 @@ var (
 		"io.artifacthub.package.readme-url": "https://raw.githubusercontent.com/scottames/containers/main/atomic/README.md",
 		"org.opencontainers.image.url":      "https://github.com/scottames/containers/tree/main/atomic",
 	}
-
-	scriptsPostPackageInstall = []string{
-		"1Password.sh",
-		"Zed.sh",
-		"Obsidian.sh",
-	}
 )
 
 func (a *Atomic) resolvedBase() baseImageSpec {
@@ -29,23 +23,24 @@ func (a *Atomic) resolvedBase() baseImageSpec {
 }
 
 func (a *Atomic) getPackageListFrom(packageMap map[string]map[string][]string) []string {
-	return selectPackages(packageMap, a.Variant, a.Suffix, a.ReleaseVersion)
+	return selectPackages(packageMap, a.Variant, a.resolvedBase(), a.Suffix, a.ReleaseVersion)
+}
+
+func (a *Atomic) scriptFiles(names []string) []*dagger.File {
+	files := make([]*dagger.File, 0, len(names))
+	for _, script := range names {
+		files = append(files, a.Source.File(
+			fmt.Sprintf("atomic/scripts/%s", script),
+		))
+	}
+
+	return files
 }
 
 // fedoraAtomic defines the custom Fedora Atomic container image
 //
 // the container and publish functions both refer to this as their source
 func (a *Atomic) fedoraAtomic(ctx context.Context) (*dagger.Fedora, error) {
-	scriptsPost := []*dagger.File{}
-	for _, script := range scriptsPostPackageInstall {
-		scriptsPost = append(scriptsPost, a.Source.File(
-			fmt.Sprintf(
-				"atomic/scripts/%s",
-				script,
-			),
-		))
-	}
-
 	base := a.resolvedBase()
 	opts := dagger.FedoraOpts{
 		Registry: base.Registry,
@@ -97,7 +92,14 @@ func (a *Atomic) fedoraAtomic(ctx context.Context) (*dagger.Fedora, error) {
 		)
 	}
 
-	finalReposForBuild := buildReposFor(a.Variant, version)
+	if preScripts := a.scriptFiles(prePackageScriptsFor(base)); len(preScripts) > 0 {
+		fedora = fedora.WithExecScripts(
+			preScripts,
+			true, // true => pre package install
+		)
+	}
+
+	finalReposForBuild := buildReposFor(a.Variant, base, version)
 	finalReposForImage := imageReposFor(version)
 
 	// Fedora is derived from the installed dagger module dependency
@@ -113,7 +115,7 @@ func (a *Atomic) fedoraAtomic(ctx context.Context) (*dagger.Fedora, error) {
 				a.getPackageListFrom(packagesRemoved),
 			).
 			WithExecScripts(
-				scriptsPost,
+				a.scriptFiles(postPackageScriptsFor(base)),
 				false, // false => post package install
 			).
 			WithExec(
