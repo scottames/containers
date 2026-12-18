@@ -1,0 +1,8 @@
+[Unit]
+Description=Update user Flatpaks
+After=network-online.target
+ConditionPathExists=/usr/bin/flatpak
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/flatpak update --user -y --noninteractive

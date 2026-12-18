@@ -3,6 +3,7 @@ package main
 func selectPackages(
 	packageMap map[string]map[string][]string,
 	variant string,
+	base baseImageSpec,
 	suffix *string,
 	releaseVersion string,
 ) []string {
@@ -12,7 +13,12 @@ func selectPackages(
 		resolvedSuffix = *suffix
 	}
 
-	for _, opts := range sliceStringProduct([]string{All, variant, resolvedSuffix, releaseVersion}) {
+	keys := []string{All, variant, resolvedSuffix, releaseVersion}
+	if !base.isUblue() {
+		keys = append(keys, FedoraDesktop)
+	}
+
+	for _, opts := range sliceStringProduct(keys) {
 		p, ok := packageMap[opts[0]][opts[1]]
 		if ok {
 			packages = append(packages, p...)
@@ -22,8 +28,11 @@ func selectPackages(
 	return packages
 }
 
-func buildReposFor(variant, releaseVersion string) []string {
+func buildReposFor(variant string, base baseImageSpec, releaseVersion string) []string {
 	repos := append([]string{}, reposForBuild[All]...)
+	if !base.isUblue() {
+		repos = append(repos, fedoraMultimediaRepo)
+	}
 	if variantRepos, ok := reposForBuild[variant]; ok {
 		repos = append(repos, variantRepos...)
 	}
@@ -52,6 +61,8 @@ const (
 	Niri       = "niri"
 	Nvidia     = "nvidia"
 	Silverblue = "silverblue"
+
+	fedoraMultimediaRepo = "https://negativo17.org/repos/fedora-multimedia.repo"
 )
 
 var (
@@ -99,6 +110,11 @@ var (
 		},
 	}
 	packagesInstalled = map[string]map[string][]string{
+		FedoraDesktop: {
+			All: {
+				"distrobox",
+			},
+		},
 		Niri: {
 			All: {
 				"gnome-keyring",

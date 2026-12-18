@@ -6,6 +6,7 @@ const (
 	UblueOrg             = "ublue-os"
 	FedoraAtomicRegistry = "quay.io"
 	FedoraAtomicOrg      = "fedora-ostree-desktops"
+	FedoraDesktop        = "fedora-desktop"
 )
 
 type baseImageSpec struct {
@@ -67,9 +68,37 @@ func overlayDirectoriesFor(variant string, base baseImageSpec) []overlayDir {
 			Source:      "atomic/files/ublue/usr",
 			Destination: "/usr",
 		})
+	} else {
+		dirs = append(dirs, overlayDir{
+			Source:      "atomic/files/fedora-desktop/etc",
+			Destination: "/etc",
+		})
 	}
 
 	return dirs
+}
+
+func prePackageScriptsFor(base baseImageSpec) []string {
+	if base.isUblue() {
+		return nil
+	}
+
+	return []string{"fedora-multimedia.sh"}
+}
+
+var scriptsPostPackageInstall = []string{
+	"1Password.sh",
+	"Zed.sh",
+	"Obsidian.sh",
+}
+
+func postPackageScriptsFor(base baseImageSpec) []string {
+	scripts := append([]string{}, scriptsPostPackageInstall...)
+	if !base.isUblue() {
+		scripts = append(scripts, "fedora-desktop-setup.sh")
+	}
+
+	return scripts
 }
 
 func imageDescriptionFor(variant string, base baseImageSpec) string {
