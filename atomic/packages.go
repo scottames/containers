@@ -59,6 +59,7 @@ const (
 	All        = "all"
 	Main       = "main"
 	Niri       = "niri"
+	Noctalia   = "noctalia"
 	Nvidia     = "nvidia"
 	Silverblue = "silverblue"
 
@@ -85,6 +86,9 @@ var (
 			"https://copr.fedorainfracloud.org/coprs/scottames/monstar/repo/fedora-FEDORA_MAJOR_VERSION/scottames-monstar-fedora-FEDORA_MAJOR_VERSION.repo",
 			"https://copr.fedorainfracloud.org/coprs/scottames/hypr/repo/fedora-FEDORA_MAJOR_VERSION/scottames-hypr-fedora-FEDORA_MAJOR_VERSION.repo",
 			"https://copr.fedorainfracloud.org/coprs/tofik/nwg-shell/repo/fedora-FEDORA_MAJOR_VERSION/tofik-nwg-shell-fedora-FEDORA_MAJOR_VERSION.repo",
+		},
+		Noctalia: {
+			"https://copr.fedorainfracloud.org/coprs/scottames/noctalia/repo/fedora-FEDORA_MAJOR_VERSION/scottames-noctalia-fedora-FEDORA_MAJOR_VERSION.repo",
 		},
 	}
 	// for layering, primarily because these packages do not play well with opt
@@ -113,6 +117,20 @@ var (
 		FedoraDesktop: {
 			All: {
 				"distrobox",
+			},
+		},
+		Noctalia: {
+			All: {
+				"ddcutil",
+				"gnome-keyring",
+				"gnome-keyring-pam",
+				"gvfs-fuse",
+				"gvfs-mtp",
+				"gvfs-nfs",
+				"gvfs-smb",
+				"noctalia-desktop",
+				"power-profiles-daemon",
+				"upower",
 			},
 		},
 		Niri: {
