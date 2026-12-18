@@ -7,7 +7,13 @@ const (
 	FedoraAtomicRegistry = "quay.io"
 	FedoraAtomicOrg      = "fedora-ostree-desktops"
 	FedoraDesktop        = "fedora-desktop"
+	BaseAtomic           = "base-atomic"
 )
+
+var scriptsPostPackageInstall = []string{
+	"1Password.sh",
+	"Obsidian.sh",
+}
 
 type baseImageSpec struct {
 	Registry string
@@ -30,13 +36,23 @@ func usesGDM(variant string) bool {
 }
 
 func resolveBaseImage(registry, org, variant string, suffix *string) baseImageSpec {
+	// Noctalia builds from Fedora's desktop-ready base-atomic image (no DE).
+	if variant == Noctalia {
+		return baseImageSpec{
+			Registry: FedoraAtomicRegistry,
+			Org:      FedoraAtomicOrg,
+			Variant:  BaseAtomic,
+		}
+	}
+
 	spec := baseImageSpec{
 		Registry: registry,
 		Org:      org,
 		Variant:  variant,
 	}
 
-	if suffix != nil {
+	// Only ublue-os upstream tags carry a variant suffix (e.g. silverblue-main).
+	if spec.isUblue() && suffix != nil {
 		spec.Suffix = *suffix
 	}
 
@@ -75,6 +91,13 @@ func overlayDirectoriesFor(variant string, base baseImageSpec) []overlayDir {
 		})
 	}
 
+	if variant == Noctalia {
+		dirs = append(dirs, overlayDir{
+			Source:      "atomic/files/noctalia/etc",
+			Destination: "/etc",
+		})
+	}
+
 	return dirs
 }
 
@@ -86,15 +109,13 @@ func prePackageScriptsFor(base baseImageSpec) []string {
 	return []string{"fedora-multimedia.sh"}
 }
 
-var scriptsPostPackageInstall = []string{
-	"1Password.sh",
-	"Zed.sh",
-	"Obsidian.sh",
-}
-
-func postPackageScriptsFor(base baseImageSpec) []string {
+func postPackageScriptsFor(variant string, base baseImageSpec) []string {
 	scripts := append([]string{}, scriptsPostPackageInstall...)
+	if variant == Noctalia {
+		scripts = append(scripts, "noctalia-setup.sh")
+	}
 	if !base.isUblue() {
+		// Keep fedora-desktop-setup.sh last so dnf5 cache cleanup runs at the end.
 		scripts = append(scripts, "fedora-desktop-setup.sh")
 	}
 

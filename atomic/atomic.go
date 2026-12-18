@@ -99,6 +99,15 @@ func (a *Atomic) fedoraAtomic(ctx context.Context) (*dagger.Fedora, error) {
 		)
 	}
 
+	if a.Variant == Noctalia {
+		// Select the COPR shell with the lock screen PAM service before installing the suite.
+		fedora = fedora.WithExec([]string{
+			"dnf5", "-y", "install",
+			"--from-repo=copr:copr.fedorainfracloud.org:scottames:noctalia",
+			"noctalia",
+		}, true)
+	}
+
 	finalReposForBuild := buildReposFor(a.Variant, base, version)
 	finalReposForImage := imageReposFor(version)
 
@@ -115,7 +124,7 @@ func (a *Atomic) fedoraAtomic(ctx context.Context) (*dagger.Fedora, error) {
 				a.getPackageListFrom(packagesRemoved),
 			).
 			WithExecScripts(
-				a.scriptFiles(postPackageScriptsFor(base)),
+				a.scriptFiles(postPackageScriptsFor(a.Variant, base)),
 				false, // false => post package install
 			).
 			WithExec(
