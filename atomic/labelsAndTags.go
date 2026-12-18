@@ -41,7 +41,7 @@ func (a *Atomic) fedoraWithDefaultLabels(
 		a.ReleaseVersion,
 	)
 
-	if a.Org == "ublue-os" {
+	if a.resolvedBase().isUblue() {
 		fedora = fedora.WithLabel(
 			"io.artifacthub.package.logo-url",
 			"https://avatars.githubusercontent.com/u/120078124?s=200&v=4",

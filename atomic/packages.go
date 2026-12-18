@@ -1,13 +1,18 @@
 package main
 
-func (a *Atomic) getPackageListFrom(packageMap map[string]map[string][]string) []string {
+func selectPackages(
+	packageMap map[string]map[string][]string,
+	variant string,
+	suffix *string,
+	releaseVersion string,
+) []string {
 	packages := []string{}
-	suffix := Main
-	if a.Suffix != nil {
-		suffix = *a.Suffix
+	resolvedSuffix := Main
+	if suffix != nil && *suffix != "" {
+		resolvedSuffix = *suffix
 	}
 
-	for _, opts := range sliceStringProduct([]string{All, a.Variant, suffix, a.ReleaseVersion}) {
+	for _, opts := range sliceStringProduct([]string{All, variant, resolvedSuffix, releaseVersion}) {
 		p, ok := packageMap[opts[0]][opts[1]]
 		if ok {
 			packages = append(packages, p...)
@@ -15,6 +20,19 @@ func (a *Atomic) getPackageListFrom(packageMap map[string]map[string][]string) [
 	}
 
 	return packages
+}
+
+func buildReposFor(variant, releaseVersion string) []string {
+	repos := append([]string{}, reposForBuild[All]...)
+	if variantRepos, ok := reposForBuild[variant]; ok {
+		repos = append(repos, variantRepos...)
+	}
+
+	return replaceStringInSlice(repos, "FEDORA_MAJOR_VERSION", releaseVersion)
+}
+
+func imageReposFor(releaseVersion string) []string {
+	return replaceStringInSlice(reposForImage, "FEDORA_MAJOR_VERSION", releaseVersion)
 }
 
 func sliceStringProduct(ss []string) [][]string {
@@ -37,21 +55,26 @@ const (
 )
 
 var (
-	reposForBuild = []string{ // will not be kept in final image
-		"https://pkgs.tailscale.com/stable/fedora/tailscale.repo",
-		"https://copr.fedorainfracloud.org/coprs/yalter/niri/repo/fedora-FEDORA_MAJOR_VERSION/yalter-niri-fedora-FEDORA_MAJOR_VERSION.repo",
-		"https://copr.fedorainfracloud.org/coprs/scottames/anomalyco/repo/fedora-FEDORA_MAJOR_VERSION/scottames-anomalyco-fedora-FEDORA_MAJOR_VERSION.repo",
-		"https://copr.fedorainfracloud.org/coprs/scottames/awww/repo/fedora-FEDORA_MAJOR_VERSION/scottames-awww-fedora-FEDORA_MAJOR_VERSION.repo",
-		"https://copr.fedorainfracloud.org/coprs/scottames/ghostty/repo/fedora-FEDORA_MAJOR_VERSION/scottames-ghostty-fedora-FEDORA_MAJOR_VERSION.repo",
-		"https://copr.fedorainfracloud.org/coprs/scottames/herdrdev/repo/fedora-FEDORA_MAJOR_VERSION/scottames-herdrdev-fedora-FEDORA_MAJOR_VERSION.repo",
-		"https://copr.fedorainfracloud.org/coprs/scottames/monstar/repo/fedora-FEDORA_MAJOR_VERSION/scottames-monstar-fedora-FEDORA_MAJOR_VERSION.repo",
-		"https://copr.fedorainfracloud.org/coprs/scottames/hypr/repo/fedora-FEDORA_MAJOR_VERSION/scottames-hypr-fedora-FEDORA_MAJOR_VERSION.repo",
-		"https://copr.fedorainfracloud.org/coprs/scottames/mise/repo/fedora-FEDORA_MAJOR_VERSION/scottames-mise-fedora-FEDORA_MAJOR_VERSION.repo",
-		"https://copr.fedorainfracloud.org/coprs/scottames/vicinae/repo/fedora-FEDORA_MAJOR_VERSION/scottames-vicinae-fedora-FEDORA_MAJOR_VERSION.repo",
-		"https://copr.fedorainfracloud.org/coprs/scottames/voxtype/repo/fedora-FEDORA_MAJOR_VERSION/scottames-voxtype-fedora-FEDORA_MAJOR_VERSION.repo",
-		"https://copr.fedorainfracloud.org/coprs/scottames/xremap/repo/fedora-FEDORA_MAJOR_VERSION/scottames-xremap-fedora-FEDORA_MAJOR_VERSION.repo",
-		"https://copr.fedorainfracloud.org/coprs/scottames/zennotes/repo/fedora-FEDORA_MAJOR_VERSION/scottames-zennotes-fedora-FEDORA_MAJOR_VERSION.repo",
-		"https://copr.fedorainfracloud.org/coprs/tofik/nwg-shell/repo/fedora-FEDORA_MAJOR_VERSION/tofik-nwg-shell-fedora-FEDORA_MAJOR_VERSION.repo",
+	// Build-only repositories; removed from the final image.
+	reposForBuild = map[string][]string{
+		All: {
+			"https://pkgs.tailscale.com/stable/fedora/tailscale.repo",
+			"https://copr.fedorainfracloud.org/coprs/scottames/anomalyco/repo/fedora-FEDORA_MAJOR_VERSION/scottames-anomalyco-fedora-FEDORA_MAJOR_VERSION.repo",
+			"https://copr.fedorainfracloud.org/coprs/scottames/ghostty/repo/fedora-FEDORA_MAJOR_VERSION/scottames-ghostty-fedora-FEDORA_MAJOR_VERSION.repo",
+			"https://copr.fedorainfracloud.org/coprs/scottames/herdrdev/repo/fedora-FEDORA_MAJOR_VERSION/scottames-herdrdev-fedora-FEDORA_MAJOR_VERSION.repo",
+			"https://copr.fedorainfracloud.org/coprs/scottames/mise/repo/fedora-FEDORA_MAJOR_VERSION/scottames-mise-fedora-FEDORA_MAJOR_VERSION.repo",
+			"https://copr.fedorainfracloud.org/coprs/scottames/vicinae/repo/fedora-FEDORA_MAJOR_VERSION/scottames-vicinae-fedora-FEDORA_MAJOR_VERSION.repo",
+			"https://copr.fedorainfracloud.org/coprs/scottames/voxtype/repo/fedora-FEDORA_MAJOR_VERSION/scottames-voxtype-fedora-FEDORA_MAJOR_VERSION.repo",
+			"https://copr.fedorainfracloud.org/coprs/scottames/xremap/repo/fedora-FEDORA_MAJOR_VERSION/scottames-xremap-fedora-FEDORA_MAJOR_VERSION.repo",
+			"https://copr.fedorainfracloud.org/coprs/scottames/zennotes/repo/fedora-FEDORA_MAJOR_VERSION/scottames-zennotes-fedora-FEDORA_MAJOR_VERSION.repo",
+		},
+		Niri: {
+			"https://copr.fedorainfracloud.org/coprs/yalter/niri/repo/fedora-FEDORA_MAJOR_VERSION/yalter-niri-fedora-FEDORA_MAJOR_VERSION.repo",
+			"https://copr.fedorainfracloud.org/coprs/scottames/awww/repo/fedora-FEDORA_MAJOR_VERSION/scottames-awww-fedora-FEDORA_MAJOR_VERSION.repo",
+			"https://copr.fedorainfracloud.org/coprs/scottames/monstar/repo/fedora-FEDORA_MAJOR_VERSION/scottames-monstar-fedora-FEDORA_MAJOR_VERSION.repo",
+			"https://copr.fedorainfracloud.org/coprs/scottames/hypr/repo/fedora-FEDORA_MAJOR_VERSION/scottames-hypr-fedora-FEDORA_MAJOR_VERSION.repo",
+			"https://copr.fedorainfracloud.org/coprs/tofik/nwg-shell/repo/fedora-FEDORA_MAJOR_VERSION/tofik-nwg-shell-fedora-FEDORA_MAJOR_VERSION.repo",
+		},
 	}
 	// for layering, primarily because these packages do not play well with opt
 	reposForImage = []string{

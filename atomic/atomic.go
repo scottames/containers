@@ -9,8 +9,6 @@ import (
 const (
 	// renovate: datasource=docker depName=quay.io/fedora-ostree-desktops/silverblue
 	latestFedoraVersion = "45"
-
-	description = "scottames' custom Fedora Silverblue native container image powered by Universal Blue."
 )
 
 var (
@@ -26,6 +24,14 @@ var (
 	}
 )
 
+func (a *Atomic) resolvedBase() baseImageSpec {
+	return resolveBaseImage(a.Registry, a.Org, a.Variant, a.Suffix)
+}
+
+func (a *Atomic) getPackageListFrom(packageMap map[string]map[string][]string) []string {
+	return selectPackages(packageMap, a.Variant, a.Suffix, a.ReleaseVersion)
+}
+
 // fedoraAtomic defines the custom Fedora Atomic container image
 //
 // the container and publish functions both refer to this as their source
@@ -40,21 +46,13 @@ func (a *Atomic) fedoraAtomic(ctx context.Context) (*dagger.Fedora, error) {
 		))
 	}
 
+	base := a.resolvedBase()
 	opts := dagger.FedoraOpts{
-		Registry: a.Registry,
-		Org:      a.Org,
+		Registry: base.Registry,
+		Org:      base.Org,
 		Tag:      a.Tag,
-		Variant:  a.Variant,
-	}
-
-	// Niri is Silverblue-based - it should be labeled Niri,
-	//  but pulled from Silverblue
-	if opts.Variant == Niri {
-		opts.Variant = Silverblue
-	}
-
-	if a.Suffix != nil {
-		opts.Suffix = *a.Suffix
+		Variant:  base.Variant,
+		Suffix:   base.Suffix,
 	}
 
 	fedora := dag.Fedora(opts)
@@ -81,34 +79,29 @@ func (a *Atomic) fedoraAtomic(ctx context.Context) (*dagger.Fedora, error) {
 		return nil, err
 	}
 
+	imageDescription := imageDescriptionFor(a.Variant, base)
+
 	if !a.SkipDefaultLabels {
 		fedora, err = a.fedoraWithDefaultLabels(ctx, fedora)
 		if err != nil {
 			return nil, err
 		}
-
-		fedora = fedora.WithDescription(description)
 	}
 
-	finalReposForBuild := replaceStringInSlice(
-		reposForBuild,
-		"FEDORA_MAJOR_VERSION",
-		version,
-	)
+	fedora = fedora.WithDescription(imageDescription)
 
-	finalReposForImage := replaceStringInSlice(
-		reposForImage,
-		"FEDORA_MAJOR_VERSION",
-		version,
-	)
+	for _, dir := range overlayDirectoriesFor(a.Variant, base) {
+		fedora = fedora.WithDirectory(
+			dir.Destination,
+			a.Source.Directory(dir.Source),
+		)
+	}
+
+	finalReposForBuild := buildReposFor(a.Variant, version)
+	finalReposForImage := imageReposFor(version)
 
 	// Fedora is derived from the installed dagger module dependency
 	return fedora.
-			WithDescription(description).
-			WithDirectory(
-				"/usr",
-				a.Source.Directory("atomic/files/usr"),
-			).
 			// true => keep repo in final image
 			WithReposFromUrls(finalReposForImage, true).
 			// false => delete repo file in final image
