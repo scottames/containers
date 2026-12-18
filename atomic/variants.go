@@ -12,7 +12,6 @@ const (
 
 var scriptsPostPackageInstall = []string{
 	"1Password.sh",
-	"Zed.sh",
 	"Obsidian.sh",
 }
 

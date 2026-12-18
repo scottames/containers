@@ -75,12 +75,14 @@ var (
 			"https://copr.fedorainfracloud.org/coprs/scottames/ghostty/repo/fedora-FEDORA_MAJOR_VERSION/scottames-ghostty-fedora-FEDORA_MAJOR_VERSION.repo",
 			"https://copr.fedorainfracloud.org/coprs/scottames/herdrdev/repo/fedora-FEDORA_MAJOR_VERSION/scottames-herdrdev-fedora-FEDORA_MAJOR_VERSION.repo",
 			"https://copr.fedorainfracloud.org/coprs/scottames/mise/repo/fedora-FEDORA_MAJOR_VERSION/scottames-mise-fedora-FEDORA_MAJOR_VERSION.repo",
-			"https://copr.fedorainfracloud.org/coprs/scottames/vicinae/repo/fedora-FEDORA_MAJOR_VERSION/scottames-vicinae-fedora-FEDORA_MAJOR_VERSION.repo",
-			"https://copr.fedorainfracloud.org/coprs/scottames/voxtype/repo/fedora-FEDORA_MAJOR_VERSION/scottames-voxtype-fedora-FEDORA_MAJOR_VERSION.repo",
 			"https://copr.fedorainfracloud.org/coprs/scottames/xremap/repo/fedora-FEDORA_MAJOR_VERSION/scottames-xremap-fedora-FEDORA_MAJOR_VERSION.repo",
 			"https://copr.fedorainfracloud.org/coprs/scottames/zennotes/repo/fedora-FEDORA_MAJOR_VERSION/scottames-zennotes-fedora-FEDORA_MAJOR_VERSION.repo",
 		},
+		Silverblue: {
+			"https://copr.fedorainfracloud.org/coprs/scottames/vicinae/repo/fedora-FEDORA_MAJOR_VERSION/scottames-vicinae-fedora-FEDORA_MAJOR_VERSION.repo",
+		},
 		Niri: {
+			"https://copr.fedorainfracloud.org/coprs/scottames/vicinae/repo/fedora-FEDORA_MAJOR_VERSION/scottames-vicinae-fedora-FEDORA_MAJOR_VERSION.repo",
 			"https://copr.fedorainfracloud.org/coprs/yalter/niri/repo/fedora-FEDORA_MAJOR_VERSION/yalter-niri-fedora-FEDORA_MAJOR_VERSION.repo",
 			"https://copr.fedorainfracloud.org/coprs/scottames/awww/repo/fedora-FEDORA_MAJOR_VERSION/scottames-awww-fedora-FEDORA_MAJOR_VERSION.repo",
 			"https://copr.fedorainfracloud.org/coprs/scottames/monstar/repo/fedora-FEDORA_MAJOR_VERSION/scottames-monstar-fedora-FEDORA_MAJOR_VERSION.repo",
@@ -133,9 +135,17 @@ var (
 				"upower",
 			},
 		},
+		Silverblue: {
+			All: {
+				"nodejs",  // required for vicinae extensions
+				"vicinae", // from copr:scottames/vicinae
+			},
+		},
 		Niri: {
 			All: {
 				"gnome-keyring",
+				"nodejs",  // required for vicinae extensions
+				"vicinae", // from copr:scottames/vicinae
 				"grim",
 				"mako",
 				"monstar",  // from copr:scottames/monstar
@@ -212,7 +222,6 @@ var (
 				"mosh",
 				"netcat",
 				"NetworkManager-tui",
-				"nodejs", // required for vicinae extensions
 				"open-sans-fonts",
 				"pam-u2f",
 				"pamu2fcfg",
@@ -225,8 +234,6 @@ var (
 				"skopeo",
 				"tailscale",
 				"udica",
-				"vicinae", // from copr:scottames/vicinae
-				"voxtype", // from copr:scottames/voxtype
 				"wl-clipboard",
 				"xclip",
 				"yubico-piv-tool-devel",
