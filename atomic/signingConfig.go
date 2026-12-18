@@ -48,9 +48,7 @@ func (a *Atomic) ctrSigningConfig(
 		)
 	}
 
-	return ctr.WithExec([]string{
-		"yq", "-i", "-o=j",
-		fmt.Sprintf(`.transports.docker =
+	policyUpdate := fmt.Sprintf(`.transports.docker =
 {"%s/%s": [
 		{
 			"type": "sigstoreSigned",
@@ -60,7 +58,21 @@ func (a *Atomic) ctrSigningConfig(
 			}
 		}
 	]
-} + (.transports.docker // {})`, imageRegistry, repo, cosignPubKeyPath), // TODO: git repo instead
-		"/etc/containers/policy.json",
+} + (.transports.docker // {})`, imageRegistry, repo, cosignPubKeyPath) // TODO: git repo instead
+
+	// Fedora 45 moved the vendor policy.json to /usr/share/containers/policy.json.
+	// Copy it to /etc/containers/policy.json before applying the local override.
+	return ctr.WithExec([]string{
+		"sh", "-euc",
+		`if [ ! -f /etc/containers/policy.json ]; then
+  if [ ! -f /usr/share/containers/policy.json ]; then
+    echo "Expected /etc/containers/policy.json or /usr/share/containers/policy.json to exist" >&2
+    exit 1
+  fi
+  install -D -m 0644 /usr/share/containers/policy.json /etc/containers/policy.json
+fi
+exec yq -i -o=j "$1" /etc/containers/policy.json`,
+		"--",
+		policyUpdate,
 	})
 }
