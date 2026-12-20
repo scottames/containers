@@ -1,15 +1,16 @@
 package main
 
 import (
+	"context"
 	"dagger/atomic/internal/dagger"
 	"fmt"
+	"strings"
 )
 
 // ctrSigningConfig updates the container signature verification policy and
 // registry attachment config.
 func (a *Atomic) ctrSigningConfig(
 	ctr *dagger.Container,
-	repo string,
 	imageRegistry string,
 	imageName string,
 	imageVersion string,
@@ -27,7 +28,7 @@ func (a *Atomic) ctrSigningConfig(
 			fmt.Sprintf(`docker:
   %s:
       use-sigstore-attachments: true
-`, imageRegistry),
+`, imageRegistry+"/"+imageName),
 			dagger.ContainerWithNewFileOpts{
 				Permissions: 0644,
 				Owner:       "root",
@@ -48,8 +49,9 @@ func (a *Atomic) ctrSigningConfig(
 		)
 	}
 
-	policyUpdate := fmt.Sprintf(`.transports.docker =
-{"%s/%s": [
+	policyUpdate := fmt.Sprintf(`.default = [{"type": "reject"}] |
+.transports.docker = ((.transports.docker // {}) | with_entries(select(.key != ""))) |
+.transports.docker."%s/%s" = [
 		{
 			"type": "sigstoreSigned",
 			"keyPath": "%s",
@@ -57,8 +59,7 @@ func (a *Atomic) ctrSigningConfig(
 				"type": "matchRepository"
 			}
 		}
-	]
-} + (.transports.docker // {})`, imageRegistry, repo, cosignPubKeyPath) // TODO: git repo instead
+	]`, imageRegistry, imageName, cosignPubKeyPath)
 
 	// Fedora 45 moved the vendor policy.json to /usr/share/containers/policy.json.
 	// Copy it to /etc/containers/policy.json before applying the local override.
@@ -75,4 +76,37 @@ exec yq -i -o=j "$1" /etc/containers/policy.json`,
 		"--",
 		policyUpdate,
 	})
+}
+
+// Verify the published image with its own policy in an isolated Fedora client.
+func (a *Atomic) verifyPublished(ctx context.Context, image *dagger.Container, imageName string) error {
+	if len(a.Digests) == 0 {
+		return fmt.Errorf("no published image to verify")
+	}
+	name, digest, ok := strings.Cut(a.Digests[0], "@")
+	if !ok {
+		return fmt.Errorf("expected an immutable image reference: %s", name)
+	}
+	if i := strings.LastIndex(name, ":"); i > strings.LastIndex(name, "/") {
+		name = name[:i]
+	}
+	for _, ref := range a.Digests[1:] {
+		if !strings.HasSuffix(ref, "@"+digest) {
+			return fmt.Errorf("published tags differ: %s and %s", a.Digests[0], ref)
+		}
+	}
+
+	client := dag.Container().From("quay.io/fedora/fedora:"+latestFedoraVersion).
+		WithExec([]string{"dnf", "install", "-y", "skopeo", "openssl", "jq", "diffutils"}).
+		WithFile("/trusted.pub", a.Source.File("cosign.pub")).
+		WithFile("/verify.sh", a.Source.File("atomic/scripts/verify-signature.sh"))
+	for _, path := range []string{
+		"/etc/containers/policy.json",
+		"/etc/containers/registries.d/" + imageName + ".yaml",
+		"/etc/pki/containers/" + imageName + ".pub",
+	} {
+		client = client.WithFile(path, image.File(path))
+	}
+	_, err := client.WithExec([]string{"bash", "/verify.sh", name, digest}).Sync(ctx)
+	return err
 }
