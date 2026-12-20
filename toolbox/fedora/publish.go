@@ -183,14 +183,6 @@ func (ft *FedoraToolbox) PublishAndSign(
 	// Docker config
 	//+optional
 	dockerConfig *dagger.File,
-	// Cosign container image to be used to sign the digests
-	// +optional
-	// +default="chainguard/cosign:latest"
-	cosignImage *string,
-	// Cosign container image user
-	// +optional
-	// +default="nonroot"
-	cosignUser *string,
 	// if true the "latest" tag will be published
 	// +optional
 	// +default=false
@@ -211,11 +203,7 @@ func (ft *FedoraToolbox) PublishAndSign(
 		return nil, err
 	}
 
-	opts := dagger.CosignSignOpts{
-		// Should never be nil due to Dagger setting default values
-		CosignImage: *cosignImage,
-		CosignUser:  *cosignUser,
-	}
+	opts := dagger.CosignSignOpts{}
 	if secret != nil {
 		opts.RegistryUsername = username
 		opts.RegistryPassword = secret

@@ -36,24 +36,51 @@ dagger call -m atomic --help # print help for atomic Dagger module
 ## Install and Rebase
 
 1. [Install Fedora Atomic](https://docs.fedoraproject.org/en-US/fedora-silverblue/installation/)
-2. Rebase to an image from this project
+2. Configure trust **before** the first signed rebase or a change of image
+   name. Run this from a trusted checkout with `jq` installed. Review any
+   local policy changes first. This rejects unlisted system registry pulls.
 
    ```bash
-   # change IMAGE and TAG as desired
-   # https://github.com/scottames?tab=packages&repo_name=containers
-   IMAGE=atomic-silverblue-main
+   set -e
+   IMAGE=atomic-noctalia-main
    TAG=45
-   sudo rpm-ostree rebase \
-     "ostree-unverified-registry:ghcr.io/scottames/$IMAGE:$TAG"
+   repo=ghcr.io/scottames/$IMAGE
+   key=/etc/pki/containers/$IMAGE.pub
+   policy=/etc/containers/policy.json
+   source=$policy
+   test -f "$source" || source=/usr/share/containers/policy.json
+   tmp=$(mktemp)
+   jq --arg repo "$repo" --arg key "$key" '
+     .default = [{type:"reject"}] |
+     del(.transports.docker[""]) |
+     .transports.docker[$repo] = [{type:"sigstoreSigned", keyPath:$key,
+       signedIdentity:{type:"matchRepository"}}]' "$source" > "$tmp"
+   sudo install -Dm644 cosign.pub "$key"
+   printf 'docker:\n  %s:\n    use-sigstore-attachments: true\n' "$repo" |
+     sudo install -Dm644 /dev/stdin "/etc/containers/registries.d/$IMAGE.yaml"
+   sudo install -Dm644 "$tmp" "$policy"
+   rm "$tmp"
    ```
 
-3. Rebase to the same image signed
+3. Rebase after the published digest passes verification. Check the pending
+   signed origin and digest before rebooting. Local `/etc` edits can persist.
 
    ```bash
-   # change IMAGE and TAG as desired
-   # https://github.com/scottames?tab=packages&repo_name=containers
-   IMAGE=atomic-silverblue-main
-   TAG=45
-   sudo rpm-ostree rebase \
-     "ostree-image-signed:docker://ghcr.io/scottames/$IMAGE:$TAG"
+   rpm-ostree status
+   sudo rpm-ostree rebase "ostree-image-signed:docker://$repo:$TAG"
+   rpm-ostree status
    ```
+
+### Rootless Podman and Distrobox
+
+To allow ordinary unsigned registry pulls for your user, copy the system
+rules with a Docker fallback. A user policy replaces the system policy for
+rootless pulls. Refresh it after system trust changes. If you already have
+a user policy, merge your rules instead.
+
+```bash
+dir=${XDG_CONFIG_HOME:-$HOME/.config}/containers
+mkdir -p "$dir"
+(set -C; jq '.transports.docker[""] = [{type:"insecureAcceptAnything"}]' \
+  /etc/containers/policy.json > "$dir/policy.json")
+```

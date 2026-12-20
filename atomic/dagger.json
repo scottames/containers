@@ -7,8 +7,8 @@
   "dependencies": [
     {
       "name": "cosign",
-      "source": "github.com/scottames/daggerverse/cosign@cosign/v0.0.7",
-      "pin": "0d7b7de707fe14a147f43e3528b2d941dd5547e0"
+      "source": "github.com/scottames/daggerverse/cosign@88473fc70f4f58a14569f136440a6ca988ff4f33",
+      "pin": "88473fc70f4f58a14569f136440a6ca988ff4f33"
     },
     {
       "name": "fedora",

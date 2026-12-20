@@ -14,9 +14,6 @@ func (a *Atomic) publish(
 	imageRegistry string,
 	// name of the image
 	imageName string,
-	// repository name, if different from imageName
-	// +optional
-	repository *string,
 	// registry username
 	// also used as the registry namespace
 	username string,
@@ -46,7 +43,7 @@ func (a *Atomic) publish(
 	// +optional
 	// +default=false
 	skipDefaultTags bool,
-) (*Atomic, error) {
+) (*dagger.Container, error) {
 	ctr, err := a.Container(ctx)
 	if err != nil {
 		return nil, err
@@ -61,14 +58,9 @@ func (a *Atomic) publish(
 		imageRegistry = strings.ToLower(fmt.Sprintf("%s/%s", imageRegistry, username))
 	}
 
-	if repository == nil {
-		repository = &imageName
-	}
-
 	if !skipSigningConfig {
 		ctr = a.ctrSigningConfig(
 			ctr,
-			*repository,
 			imageRegistry,
 			imageName,
 			a.ReleaseVersion,
@@ -97,7 +89,7 @@ func (a *Atomic) publish(
 		a.Digests = append(a.Digests, digest)
 	}
 
-	return a, nil
+	return ctr, nil
 }
 
 // Publish build and publish the Fedora atomic container image
@@ -107,9 +99,6 @@ func (a *Atomic) Publish(
 	imageRegistry string,
 	// name of the image
 	imageName string,
-	// repository name, if different from imageName
-	// +optional
-	repository *string,
 	// registry username
 	// also used as the registry namespace
 	username string,
@@ -144,7 +133,6 @@ func (a *Atomic) Publish(
 		ctx,
 		imageRegistry,
 		imageName,
-		repository,
 		username,
 		secret,
 		additionalTags,
@@ -167,9 +155,6 @@ func (a *Atomic) PublishAndSign(
 	imageRegistry string,
 	// name of the image
 	imageName string,
-	// repository name, if different from imageName
-	// +optional
-	repository *string,
 	// registry username
 	// also used as the registry namespace
 	username string,
@@ -206,20 +191,11 @@ func (a *Atomic) PublishAndSign(
 	// Docker config
 	//+optional
 	dockerConfig *dagger.File,
-	// Cosign container image to be used to sign the digests
-	// +optional
-	// +default="chainguard/cosign:latest"
-	cosignImage *string,
-	// Cosign container image user
-	// +optional
-	// +default="nonroot"
-	cosignUser *string,
 ) ([]string, error) {
-	_, err := a.publish(
+	ctr, err := a.publish(
 		ctx,
 		imageRegistry,
 		imageName,
-		repository,
 		username,
 		secret,
 		additionalTags,
@@ -231,11 +207,7 @@ func (a *Atomic) PublishAndSign(
 		return nil, err
 	}
 
-	opts := dagger.CosignSignOpts{
-		// Should never be nil due to Dagger setting default values
-		CosignImage: *cosignImage,
-		CosignUser:  *cosignUser,
-	}
+	opts := dagger.CosignSignOpts{SigstoreAttachment: true}
 	if secret != nil {
 		opts.RegistryUsername = username
 		opts.RegistryPassword = secret
@@ -253,6 +225,12 @@ func (a *Atomic) PublishAndSign(
 	)
 	if err != nil {
 		return nil, err
+	}
+
+	if !skipSigningConfig {
+		if err := a.verifyPublished(ctx, ctr, imageName); err != nil {
+			return nil, err
+		}
 	}
 
 	output := append([]string{"Published:"}, a.Digests...)
