@@ -90,6 +90,7 @@ var (
 			"https://copr.fedorainfracloud.org/coprs/tofik/nwg-shell/repo/fedora-FEDORA_MAJOR_VERSION/tofik-nwg-shell-fedora-FEDORA_MAJOR_VERSION.repo",
 		},
 		Noctalia: {
+			"https://copr.fedorainfracloud.org/coprs/scottames/monstar/repo/fedora-FEDORA_MAJOR_VERSION/scottames-monstar-fedora-FEDORA_MAJOR_VERSION.repo",
 			"https://copr.fedorainfracloud.org/coprs/scottames/noctalia/repo/fedora-FEDORA_MAJOR_VERSION/scottames-noctalia-fedora-FEDORA_MAJOR_VERSION.repo",
 		},
 	}
@@ -124,12 +125,16 @@ var (
 		Noctalia: {
 			All: {
 				"ddcutil",
+				"fprintd",
+				"fprintd-pam",
 				"gnome-keyring",
 				"gnome-keyring-pam",
 				"gvfs-fuse",
 				"gvfs-mtp",
 				"gvfs-nfs",
 				"gvfs-smb",
+				"just",
+				"monstar", // from copr:scottames/monstar
 				"noctalia-desktop",
 				"power-profiles-daemon",
 				"upower",
