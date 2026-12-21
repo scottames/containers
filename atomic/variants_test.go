@@ -166,8 +166,11 @@ func TestBuildReposFor(t *testing.T) {
 	if !slices.ContainsFunc(noctaliaRepos, func(r string) bool { return strings.Contains(r, "scottames/noctalia/repo/fedora-45/") }) {
 		t.Fatalf("expected noctalia copr repo for noctalia: %v", noctaliaRepos)
 	}
+	if !slices.ContainsFunc(noctaliaRepos, func(r string) bool { return strings.Contains(r, "scottames/monstar/repo/fedora-45/") }) {
+		t.Fatalf("expected monstar copr repo for noctalia: %v", noctaliaRepos)
+	}
 	for _, r := range noctaliaRepos {
-		for _, forbidden := range []string{"yalter/niri", "scottames/hypr", "scottames/awww", "scottames/monstar", "tofik/nwg-shell", "scottames/vicinae", "scottames/voxtype"} {
+		for _, forbidden := range []string{"yalter/niri", "scottames/hypr", "scottames/awww", "tofik/nwg-shell", "scottames/vicinae", "scottames/voxtype"} {
 			if strings.Contains(r, forbidden) {
 				t.Fatalf("noctalia should not include repo %s", r)
 			}
@@ -197,15 +200,19 @@ func TestSelectPackages(t *testing.T) {
 
 	noctalia45 := selectPackages(packagesInstalled, Noctalia, noctaliaBase, strPtr(Main), "45")
 	for _, expected := range []string{
+		"monstar",
 		"noctalia-desktop",
 		"distrobox",
 		"upower",
 		"power-profiles-daemon",
 		"ddcutil",
+		"fprintd",
+		"fprintd-pam",
 		"gnome-keyring",
 		"gnome-keyring-pam",
 		"gvfs-fuse",
 		"ghostty",
+		"just",
 	} {
 		if !slices.Contains(noctalia45, expected) {
 			t.Fatalf("expected %s in noctalia 45 packages", expected)
@@ -236,7 +243,9 @@ func TestSelectPackages(t *testing.T) {
 	}
 
 	noctalia44 := selectPackages(packagesInstalled, Noctalia, noctaliaBase, strPtr(Main), "44")
-	if !slices.Contains(noctalia44, "mscore-fonts-all") || !slices.Contains(noctalia44, "noctalia-desktop") {
-		t.Fatalf("expected fedora 44 and noctalia packages in noctalia 44")
+	for _, expected := range []string{"monstar", "mscore-fonts-all", "noctalia-desktop"} {
+		if !slices.Contains(noctalia44, expected) {
+			t.Fatalf("expected %s in noctalia 44 packages", expected)
+		}
 	}
 }
