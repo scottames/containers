@@ -78,16 +78,10 @@ var (
 			"https://copr.fedorainfracloud.org/coprs/scottames/xremap/repo/fedora-FEDORA_MAJOR_VERSION/scottames-xremap-fedora-FEDORA_MAJOR_VERSION.repo",
 			"https://copr.fedorainfracloud.org/coprs/scottames/zennotes/repo/fedora-FEDORA_MAJOR_VERSION/scottames-zennotes-fedora-FEDORA_MAJOR_VERSION.repo",
 		},
-		Silverblue: {
-			"https://copr.fedorainfracloud.org/coprs/scottames/vicinae/repo/fedora-FEDORA_MAJOR_VERSION/scottames-vicinae-fedora-FEDORA_MAJOR_VERSION.repo",
-		},
 		Niri: {
-			"https://copr.fedorainfracloud.org/coprs/scottames/vicinae/repo/fedora-FEDORA_MAJOR_VERSION/scottames-vicinae-fedora-FEDORA_MAJOR_VERSION.repo",
 			"https://copr.fedorainfracloud.org/coprs/yalter/niri/repo/fedora-FEDORA_MAJOR_VERSION/yalter-niri-fedora-FEDORA_MAJOR_VERSION.repo",
-			"https://copr.fedorainfracloud.org/coprs/scottames/awww/repo/fedora-FEDORA_MAJOR_VERSION/scottames-awww-fedora-FEDORA_MAJOR_VERSION.repo",
 			"https://copr.fedorainfracloud.org/coprs/scottames/monstar/repo/fedora-FEDORA_MAJOR_VERSION/scottames-monstar-fedora-FEDORA_MAJOR_VERSION.repo",
-			"https://copr.fedorainfracloud.org/coprs/scottames/hypr/repo/fedora-FEDORA_MAJOR_VERSION/scottames-hypr-fedora-FEDORA_MAJOR_VERSION.repo",
-			"https://copr.fedorainfracloud.org/coprs/tofik/nwg-shell/repo/fedora-FEDORA_MAJOR_VERSION/tofik-nwg-shell-fedora-FEDORA_MAJOR_VERSION.repo",
+			"https://copr.fedorainfracloud.org/coprs/scottames/noctalia/repo/fedora-FEDORA_MAJOR_VERSION/scottames-noctalia-fedora-FEDORA_MAJOR_VERSION.repo",
 		},
 		Noctalia: {
 			"https://copr.fedorainfracloud.org/coprs/scottames/monstar/repo/fedora-FEDORA_MAJOR_VERSION/scottames-monstar-fedora-FEDORA_MAJOR_VERSION.repo",
@@ -140,42 +134,18 @@ var (
 				"upower",
 			},
 		},
-		Silverblue: {
-			All: {
-				"nodejs",  // required for vicinae extensions
-				"vicinae", // from copr:scottames/vicinae
-			},
-		},
 		Niri: {
 			All: {
 				"gnome-keyring",
-				"nodejs",  // required for vicinae extensions
-				"vicinae", // from copr:scottames/vicinae
 				"grim",
-				"mako",
-				"monstar",  // from copr:scottames/monstar
-				"niri",     // from copr:yalter/niri
-				"nwg-look", // from copr:tofik/nwg-shell
+				"monstar", // from copr:scottames/monstar
+				"niri",    // from copr:yalter/niri
+				"noctalia-desktop",
 				"pavucontrol",
-				"mate-polkit",
-				"rofi-wayland",
-				"rofimoji",
 				"slurp",
-				"swaybg",
-				"swayidle",
-				"swaylock",
-				"awww", // from copr:scottames/awww
-				"waybar",
-				"wlogout",
 				"wtype",
 				"xdg-desktop-portal-gnome",
 				"xdg-desktop-portal-gtk",
-
-				// from copr:scottames/hypr
-				"hypridle",
-				"hyprlock",
-				"hyprpaper",
-				"hyprpicker",
 			},
 		},
 		All: {
@@ -215,7 +185,6 @@ var (
 				"herdr-app",  // from copr:scottames/herdrdev
 				"herdr-core", // from copr:scottames/herdrdev
 				"hex",        // from copr:scottames/anomalyco
-				"hokum",      // from copr:scottames/anomalyco
 				"ibm-plex-mono-fonts",
 				"iotop",
 				"jetbrains-mono-fonts-all",

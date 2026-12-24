@@ -15,11 +15,13 @@ Atomic images is done by the Fedora and Universal Blue communities.
 ## Variants
 
 - `atomic-silverblue-main`
-  - Silverblue desktop (Universal Blue base)
+  - Customized Universal Blue based Silverblue
 - `atomic-niri-main`
-  - Niri Wayland compositor layered on Silverblue (Universal Blue base)
+  - Noctalia on Umbriel and Niri, and GNOME based on Universal Blue Silverblue.
 - `atomic-noctalia-main`
-  - Slim Noctalia desktop (Umbriel, Noctalia shell, Luciole, `greetd` + `noctalia-greeter`) built directly on `quay.io/fedora-ostree-desktops/base-atomic`
+  - Slim Noctalia desktop (Umbriel, Noctalia shell, Luciole, `greetd` +
+    `noctalia-greeter`) built directly on
+    `quay.io/fedora-ostree-desktops/base-atomic`
 
 ## Usage
 
