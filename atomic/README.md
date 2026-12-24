@@ -17,9 +17,20 @@ Atomic images is done by the Fedora and Universal Blue communities.
 - `atomic-silverblue-main`
   - Silverblue desktop (Universal Blue base)
 - `atomic-niri-main`
-  - Niri Wayland compositor layered on Silverblue (Universal Blue base)
+  - GDM offers Noctalia on Umbriel, Niri and GNOME on Universal Blue Silverblue.
 - `atomic-noctalia-main`
   - Slim Noctalia desktop (Umbriel, Noctalia shell, Luciole, `greetd` + `noctalia-greeter`) built directly on `quay.io/fedora-ostree-desktops/base-atomic`
+
+Both Noctalia profiles use the COPR shell for lock-screen PAM support.
+`noctalia-desktop` pulls in Umbriel, Luciole, the Umbriel and GTK portals,
+Ghostty and `noctalia-greeter`. The greeter requires `greetd`, which the
+image enables only on the slim profile.
+
+Apply the [dotfiles](https://github.com/scottames/dots) before using Niri.
+They start Noctalia in Niri and configure lock, idle, suspend, notifications,
+clipboard, launcher, wallpaper and session actions. GNOME uses its own shell.
+Niri RPM recommendations can still install Fuzzel, Waybar and swaylock.
+The image does not start them.
 
 ## Usage
 

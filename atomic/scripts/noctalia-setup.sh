@@ -1,14 +1,11 @@
 #!/usr/bin/env bash
 
-# Verify the Noctalia lock screen PAM service, enable greetd with
-# noctalia-greeter, and ensure gnome-keyring unlock is wired into greetd's PAM
-# stack.
+# Enable the slim image's Noctalia greeter and unlock GNOME Keyring at login.
 
 set -ouex pipefail
 
 echo "=> Configuring Noctalia greeter and PAM integration"
 
-rpm -ql noctalia | grep -Fx /usr/lib/pam.d/noctalia
 grep -Fq 'command = "/usr/bin/noctalia-greeter-session"' /etc/greetd/config.toml
 
 systemctl enable greetd.service

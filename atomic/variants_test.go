@@ -145,19 +145,8 @@ func TestBuildReposFor(t *testing.T) {
 		}
 	}
 
-	if !slices.ContainsFunc(sbRepos, func(r string) bool { return strings.Contains(r, "scottames/vicinae/repo/fedora-45/") }) {
-		t.Fatalf("expected vicinae repo in silverblue build repos: %v", sbRepos)
-	}
 	if !slices.ContainsFunc(niriRepos, func(r string) bool { return strings.Contains(r, "yalter/niri/repo/fedora-45/") }) {
 		t.Fatalf("expected niri repo in niri build repos: %v", niriRepos)
-	}
-	if !slices.ContainsFunc(niriRepos, func(r string) bool { return strings.Contains(r, "scottames/vicinae/repo/fedora-45/") }) {
-		t.Fatalf("expected vicinae repo in niri build repos: %v", niriRepos)
-	}
-	for _, r := range append(append([]string{}, sbRepos...), niriRepos...) {
-		if strings.Contains(r, "scottames/voxtype") {
-			t.Fatalf("voxtype repo should be removed: %s", r)
-		}
 	}
 
 	if !slices.Contains(noctaliaRepos, fedoraMultimediaRepo) {
@@ -169,11 +158,44 @@ func TestBuildReposFor(t *testing.T) {
 	if !slices.ContainsFunc(noctaliaRepos, func(r string) bool { return strings.Contains(r, "scottames/monstar/repo/fedora-45/") }) {
 		t.Fatalf("expected monstar copr repo for noctalia: %v", noctaliaRepos)
 	}
-	for _, r := range noctaliaRepos {
-		for _, forbidden := range []string{"yalter/niri", "scottames/hypr", "scottames/awww", "tofik/nwg-shell", "scottames/vicinae", "scottames/voxtype"} {
-			if strings.Contains(r, forbidden) {
-				t.Fatalf("noctalia should not include repo %s", r)
-			}
+	if slices.ContainsFunc(noctaliaRepos, func(r string) bool { return strings.Contains(r, "yalter/niri") }) {
+		t.Fatal("slim desktop must not require the Niri repo")
+	}
+}
+
+func TestDesktopProfiles(t *testing.T) {
+	for _, version := range []string{"44", "45"} {
+		for _, variant := range []string{Silverblue, Niri, Noctalia} {
+			t.Run(variant+"/"+version, func(t *testing.T) {
+				base := resolveBaseImage("ghcr.io", UblueOrg, variant, strPtr(Main))
+				pkgs := selectPackages(packagesInstalled, variant, base, strPtr(Main), version)
+				repos := strings.Join(append(buildReposFor(variant, base, version), imageReposFor(version)...), "\n")
+				for _, retired := range []string{
+					"awww", "fuzzel", "hokum", "hypridle", "hyprlock", "hyprpaper", "hyprpicker",
+					"mako", "mate-polkit", "nodejs", "nwg-look", "rofi-wayland", "rofimoji",
+					"swaybg", "swayidle", "swaylock", "vicinae", "voxtype", "waybar", "wlogout",
+				} {
+					if slices.Contains(pkgs, retired) {
+						t.Errorf("unexpected package %s", retired)
+					}
+				}
+				for _, retired := range []string{"scottames/hypr", "scottames/awww", "tofik/nwg-shell", "scottames/vicinae", "scottames/voxtype"} {
+					if strings.Contains(repos, retired) {
+						t.Errorf("unexpected repo %s", retired)
+					}
+				}
+				if slices.Contains(pkgs, "niri") != (variant == Niri) {
+					t.Error("unexpected Niri selection")
+				}
+				wantShell := variant != Silverblue
+				if slices.Contains(pkgs, "noctalia-desktop") != wantShell ||
+					strings.Contains(repos, "scottames/noctalia/repo/fedora-"+version+"/") != wantShell {
+					t.Error("unexpected Noctalia suite or repo selection")
+				}
+				if slices.Contains(postPackageScriptsFor(variant, base), "noctalia-setup.sh") != (variant == Noctalia) {
+					t.Error("only the slim desktop should enable greetd")
+				}
+			})
 		}
 	}
 }
@@ -183,19 +205,15 @@ func TestSelectPackages(t *testing.T) {
 	noctaliaBase := resolveBaseImage("ghcr.io", "ublue-os", Noctalia, strPtr(Main))
 
 	sb45 := selectPackages(packagesInstalled, Silverblue, ublueBase, strPtr(Main), "45")
-	if slices.Contains(sb45, "niri") || slices.Contains(sb45, "noctalia-desktop") || slices.Contains(sb45, "distrobox") || slices.Contains(sb45, "voxtype") {
+	if slices.Contains(sb45, "distrobox") {
 		t.Fatalf("unexpected packages in ublue silverblue 45")
-	}
-	if !slices.Contains(sb45, "vicinae") || !slices.Contains(sb45, "nodejs") {
-		t.Fatalf("expected vicinae and nodejs in silverblue 45")
 	}
 
 	niri45 := selectPackages(packagesInstalled, Niri, ublueBase, strPtr(Main), "45")
-	if !slices.Contains(niri45, "vicinae") || !slices.Contains(niri45, "nodejs") {
-		t.Fatalf("expected vicinae and nodejs in niri 45")
-	}
-	if slices.Contains(niri45, "voxtype") {
-		t.Fatalf("niri 45 must not include voxtype")
+	for _, expected := range []string{"monstar", "gnome-keyring", "grim", "xdg-desktop-portal-gnome", "wl-clipboard"} {
+		if !slices.Contains(niri45, expected) {
+			t.Errorf("expected %s in niri 45 packages", expected)
+		}
 	}
 
 	noctalia45 := selectPackages(packagesInstalled, Noctalia, noctaliaBase, strPtr(Main), "45")
@@ -219,23 +237,8 @@ func TestSelectPackages(t *testing.T) {
 		}
 	}
 	for _, forbidden := range []string{
-		"niri",
-		"waybar",
-		"rofi-wayland",
-		"mako",
-		"swaybg",
-		"swayidle",
-		"swaylock",
-		"hypridle",
-		"hyprlock",
-		"hyprpaper",
-		"hyprpicker",
 		"xdg-desktop-portal-gnome",
-		"mate-polkit",
 		"mscore-fonts-all",
-		"nodejs",
-		"vicinae",
-		"voxtype",
 	} {
 		if slices.Contains(noctalia45, forbidden) {
 			t.Fatalf("noctalia 45 must not include %s", forbidden)
