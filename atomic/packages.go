@@ -130,6 +130,7 @@ var (
 				"just",
 				"monstar", // from copr:scottames/monstar
 				"noctalia-desktop",
+				"pinentry-gnome3",
 				"power-profiles-daemon",
 				"upower",
 			},
