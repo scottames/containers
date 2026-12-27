@@ -118,6 +118,7 @@ var (
 		},
 		Noctalia: {
 			All: {
+				"adw-gtk3-theme",
 				"ddcutil",
 				"fprintd",
 				"fprintd-pam",
